@@ -1,0 +1,27 @@
+{
+  "name": "rarity-trivia-scorer-js",
+  "version": "1.0.0",
+  "description": "Zero-dependency rarity-tier trivia scorer, fuzzy typo normalizer, and 16-dive (1,977-answer) benchmark.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "trivia",
+    "rarity-scoring",
+    "levenshtein",
+    "browser-games",
+    "daily-games"
+  ],
+  "homepage": "https://minigamedaily.com/krillion-unlimited",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sunrain113/rarity-trivia-scorer-js.git"
+  },
+  "author": "MiniGameDaily <contact@minigamedaily.com>",
+  "license": "MIT"
+}
