@@ -2,7 +2,10 @@
 
 Zero-dependency ES module for **rarity-tier trivia scoring**, **two-pass typo-tolerant answer normalization**, and **prompt-bank statistics** — extracted while building the free **[Krillion Unlimited practice mode](https://minigamedaily.com/krillion-unlimited)** on **[MiniGameDaily](https://minigamedaily.com/)**.
 
-*(Independent engineering utility and dataset benchmark; not affiliated with `krillion.io`.)*
+- **Interactive Browser Sandbox (Live):** [sunrain113.github.io/rarity-trivia-scorer-js](https://sunrain113.github.io/rarity-trivia-scorer-js/)
+- **Live Daily &amp; Unlimited Tools:** [Krillion Unlimited practice mode](https://minigamedaily.com/krillion-unlimited) · [Krillion Daily Dive answers archive](https://minigamedaily.com/krillion-answers) · [Today's Farflung Answers](https://minigamedaily.com/farflung-answers)
+
+*(Independent engineering utility and dataset benchmark; not affiliated with `krillion.io` or `farflung.game`.)*
 
 ---
 
@@ -81,7 +84,7 @@ While auditing **16 daily dives (Dives #120–#135, Nov 12–Nov 27, 2026)** ins
 - **Country with the letter B in its name:** Crowd clusters on `Brazil`, `Belgium`, `Bahamas` → putting `B` in the second word scores **`Antigua and Barbuda`** (`100 pts`)
 - **Job focused on repairing physical things:** Skip `Mechanic` and `Plumber` → historic craft roles **`Saw doctor`** (`100 pts`), `Luthier`, `Horologist`, `Millwright`
 
-You can test the full 112-prompt bank in browser anytime via the **[Krillion unlimited guide](https://minigamedaily.com/krillion-unlimited)** on **[MiniGameDaily](https://minigamedaily.com/)**.
+You can test the full 112-prompt bank in browser anytime via the **[Krillion unlimited guide](https://minigamedaily.com/krillion-unlimited)**, review verified daily solutions in the **[Krillion Daily Dive answers archive](https://minigamedaily.com/krillion-answers)** or **[Today's Farflung Answers](https://minigamedaily.com/farflung-answers)**, or try the live normalizer in our **[Interactive Browser Sandbox](https://sunrain113.github.io/rarity-trivia-scorer-js/)** on **[MiniGameDaily](https://minigamedaily.com/)**.
 
 ---
 

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>rarity-trivia-scorer-js — Interactive Sandbox &amp; Benchmark</title>
+  <meta name="description" content="Test two-pass fuzzy typo normalization, Levenshtein distance matching, and 6-tier rarity trivia ocean-depth scoring live in your browser.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07131d;
+      --panel: #0d1f2f;
+      --panel-2: #12283c;
+      --line: #1e3b54;
+      --text: #e6f1f6;
+      --muted: #93b0c4;
+      --accent: #2ee6c5;
+      --amber: #ffcc57;
+      --danger: #ff7a7a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at 50% 0%, #0e2a3f 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 28px 18px 64px; }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 8px;
+    }
+    h1 { font-size: clamp(24px, 4vw, 34px); line-height: 1.15; margin: 0 0 12px; }
+    .lede { color: var(--muted); max-width: 72ch; margin: 0 0 16px; }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      margin: 0 0 24px;
+      font-size: 14px;
+    }
+    .nav-links a {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .card h2 { font-size: 17px; margin: 0 0 10px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 6px; }
+    select, input[type="text"] {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-family: var(--mono);
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .out {
+      margin-top: 14px;
+      background: #061019;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 13px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      margin-right: 8px;
+    }
+    .badge--top { background: rgba(255, 204, 87, .18); color: var(--amber); border: 1px solid rgba(255, 204, 87, .45); }
+    .badge--hit { background: rgba(46, 230, 197, .15); color: var(--accent); border: 1px solid rgba(46, 230, 197, .4); }
+    .badge--miss { background: rgba(255, 122, 122, .15); color: var(--danger); border: 1px solid rgba(255, 122, 122, .4); }
+    .result-head { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    .foot { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="eyebrow">MIT Zero-Dependency ES Module · Interactive Browser Sandbox</p>
+    <h1>rarity-trivia-scorer-js</h1>
+    <p class="lede">
+      Test two-pass answer normalization (diacritics, articles, punctuation, simple plurals), bounded Levenshtein typo tolerance, and 6-tier rarity ocean-depth scoring right in your browser — extracted while building the free
+      <a href="https://minigamedaily.com/krillion-unlimited">Krillion Unlimited practice mode</a> on <a href="https://minigamedaily.com/">MiniGameDaily</a>.
+    </p>
+    <div class="nav-links">
+      <a href="https://github.com/sunrain113/rarity-trivia-scorer-js">GitHub Repo &amp; v1.0.0</a>
+      <a href="https://minigamedaily.com/krillion-unlimited">Krillion Unlimited practice mode</a>
+      <a href="https://minigamedaily.com/krillion-answers">Krillion Daily Dive answers archive</a>
+      <a href="https://minigamedaily.com/farflung-answers">Today's Farflung Answers</a>
+      <a href="https://minigamedaily.com/">MiniGameDaily Hub</a>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Two-Pass Answer Normalizer &amp; Fuzzy Matcher</h2>
+        <label for="promptSel">Recorded Prompt Bank (from Dives #120–#124)</label>
+        <select id="promptSel"></select>
+
+        <label for="answerInput">Type an answer (with typos, accents, or articles)</label>
+        <input id="answerInput" type="text" value="the Zodiacal Lights!" autocomplete="off" spellcheck="false">
+
+        <div class="chips" id="sampleChips"></div>
+
+        <div class="result-head" id="matchHeadline"></div>
+        <pre class="out" id="matchJson"></pre>
+      </section>
+
+      <section class="card">
+        <h2>2. Percentile Rarity Tier Scorer (<code>scoreRarityShare</code>)</h2>
+        <label for="shareSlider">Crowd Answer Share: <strong id="sharePctLabel">0.4%</strong> (<code id="shareDecLabel">0.004</code>)</label>
+        <input id="shareSlider" type="range" min="1" max="300" value="4">
+
+        <div class="chips" id="sharePresets">
+          <button class="chip" type="button" data-val="2">0.2% (Deepest)</button>
+          <button class="chip" type="button" data-val="12">1.2% (Deep Cut)</button>
+          <button class="chip" type="button" data-val="25">2.5% (Rare)</button>
+          <button class="chip" type="button" data-val="50">5.0% (Schooler)</button>
+          <button class="chip" type="button" data-val="95">9.5% (Too Clever)</button>
+          <button class="chip" type="button" data-val="220">22.0% (Plankton)</button>
+        </div>
+
+        <div class="result-head" id="tierHeadline"></div>
+        <pre class="out" id="tierJson"></pre>
+
+        <table aria-label="6 Rarity Tiers">
+          <thead>
+            <tr><th>Tier</th><th>Share</th><th>Pts</th><th>Depth</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Plankton</td><td>&gt;= 14%</td><td>10</td><td>100 m</td></tr>
+            <tr><td>Too Clever</td><td>8% – 13.9%</td><td>15</td><td>150 m</td></tr>
+            <tr><td>Schooler</td><td>4% – 7.9%</td><td>30</td><td>300 m</td></tr>
+            <tr><td>Rare</td><td>2% – 3.9%</td><td>60</td><td>600 m</td></tr>
+            <tr><td>Deep Cut</td><td>0.8% – 1.9%</td><td>80</td><td>800 m</td></tr>
+            <tr><td>One in a Krillion</td><td>&lt; 0.8%</td><td>100</td><td>1,000 m</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>3. Sample Bank Summary (<code>summarizeDiveBank</code>)</h2>
+      <p class="lede" style="margin-bottom:8px;">
+        Live summary computed client-side over the 4 sample prompts loaded above (see the full 147-prompt deck in
+        <a href="https://minigamedaily.com/krillion-unlimited">Krillion Unlimited</a> or daily solved grids in
+        <a href="https://minigamedaily.com/krillion-answers">Krillion Daily Dive answers archive</a> and
+        <a href="https://minigamedaily.com/farflung-answers">Today's Farflung Answers</a>):
+      </p>
+      <pre class="out" id="summaryJson"></pre>
+    </section>
+
+    <footer class="foot">
+      Independent open-source engineering utility &amp; benchmark from <a href="https://minigamedaily.com/">MiniGameDaily</a>; not affiliated with <code>krillion.io</code> or <code>farflung.game</code>.
+    </footer>
+  </div>
+
+  <script type="module">
+    const CONSTRAINT_PATTERN = /\(|\bno\b|\bnot\b|\bwithout\b|\bover\b|\bunder\b|\bmore than\b|\bat least\b|\bonly\b|\bsingle-word\b|\bstarting with\b/i;
+
+    const RARITY_BANDS = [
+      { minShare: 0.14, pts: 10, depth: 100, tier: 'Plankton' },
+      { minShare: 0.08, pts: 15, depth: 150, tier: 'Too Clever' },
+      { minShare: 0.04, pts: 30, depth: 300, tier: 'Schooler' },
+      { minShare: 0.02, pts: 60, depth: 600, tier: 'Rare' },
+      { minShare: 0.008, pts: 80, depth: 800, tier: 'Deep Cut' },
+      { minShare: 0, pts: 100, depth: 1000, tier: 'One in a Krillion' },
+    ];
+
+    function normalizeAnswer(input) {
+      if (typeof input !== 'string') return '';
+      let clean = input
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/['’`]/g, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/^(?:the|an|a)\s+/i, '');
+
+      if (clean.length > 4 && clean.endsWith('ies')) {
+        clean = clean.slice(0, -3) + 'y';
+      } else if (
+        clean.length > 3 &&
+        clean.endsWith('s') &&
+        !clean.endsWith('ss') &&
+        !clean.endsWith('us') &&
+        !clean.endsWith('is')
+      ) {
+        clean = clean.slice(0, -1);
+      }
+      return clean;
+    }
+
+    function levenshtein(a, b) {
+      if (a === b) return 0;
+      if (!a.length) return b.length;
+      if (!b.length) return a.length;
+      const prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+      for (let i = 1; i <= a.length; i++) {
+        let diag = prev[0];
+        prev[0] = i;
+        for (let j = 1; j <= b.length; j++) {
+          const saved = prev[j];
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diag + cost);
+          diag = saved;
+        }
+      }
+      return prev[b.length];
+    }
+
+    function matchAnswer(input, entries, options = {}) {
+      const { maxEditDistance = 1, minFuzzyLength = 5 } = options;
+      const normalizedInput = normalizeAnswer(input);
+      if (!normalizedInput || !Array.isArray(entries)) {
+        return { matched: false, matchType: null, distance: Infinity, normalizedInput, entry: null };
+      }
+      const normalizedEntries = entries.map((entry) => ({
+        entry,
+        normalized: normalizeAnswer(String(entry.a ?? '')),
+      }));
+      const exactHit = normalizedEntries.find((item) => item.normalized === normalizedInput);
+      if (exactHit) {
+        return { matched: true, matchType: 'exact', distance: 0, normalizedInput, entry: exactHit.entry };
+      }
+      if (maxEditDistance <= 0 || normalizedInput.length < minFuzzyLength) {
+        return { matched: false, matchType: null, distance: Infinity, normalizedInput, entry: null };
+      }
+      let bestHit = null;
+      let bestDistance = Infinity;
+      for (const item of normalizedEntries) {
+        if (!item.normalized || item.normalized.length < minFuzzyLength) continue;
+        if (Math.abs(item.normalized.length - normalizedInput.length) > maxEditDistance) continue;
+        const dist = levenshtein(normalizedInput, item.normalized);
+        if (dist <= maxEditDistance && dist < bestDistance) {
+          bestDistance = dist;
+          bestHit = item;
+        }
+      }
+      if (bestHit) {
+        return { matched: true, matchType: 'fuzzy', distance: bestDistance, normalizedInput, entry: bestHit.entry };
+      }
+      return { matched: false, matchType: null, distance: Infinity, normalizedInput, entry: null };
+    }
+
+    function scoreRarityShare(share) {
+      const hit = RARITY_BANDS.find((band) => share >= band.minShare) ?? RARITY_BANDS[RARITY_BANDS.length - 1];
+      return { pts: hit.pts, depth: hit.depth, tier: hit.tier };
+    }
+
+    function summarizeDiveBank(prompts) {
+      const tiers = {};
+      let answers = 0;
+      let withConstraints = 0;
+      for (const item of prompts) {
+        if (CONSTRAINT_PATTERN.test(String(item.prompt ?? ''))) withConstraints++;
+        const list = item.answers || [];
+        answers += list.length;
+        for (const ans of list) {
+          const key = String(ans.tier ?? ans.pts);
+          tiers[key] = (tiers[key] || 0) + 1;
+        }
+      }
+      return {
+        prompts: prompts.length,
+        answers,
+        avgAnswersPerPrompt: Number((answers / prompts.length).toFixed(1)),
+        withConstraints,
+        constraintRatePct: Number(((withConstraints / prompts.length) * 100).toFixed(1)),
+        tiers,
+      };
+    }
+
+    const SAMPLE_PROMPTS = [
+      {
+        prompt: 'Give a natural, non-living sight visible in the sky',
+        samples: ['the Zodiacal Lights!', 'Zodaical Light', 'Zodiacl light', 'Milky Way', 'Noctilucent clouds', 'Sun'],
+        answers: [
+          { a: 'Sun', tier: 10, label: 'Plankton' },
+          { a: 'Milky Way', tier: 30, label: 'Schooler' },
+          { a: 'Aurora', tier: 'rare', label: 'Rare' },
+          { a: 'Noctilucent cloud', tier: 85, label: 'Deep Cut' },
+          { a: 'Zodiacal light', tier: 100, label: 'One in a Krillion' },
+        ],
+      },
+      {
+        prompt: 'Name an animal-derived material (no meat or dairy)',
+        samples: ['Ambergis', 'the Silk', 'Crème Honey', 'Spermaceti', 'Wool'],
+        answers: [
+          { a: 'Leather', tier: 10, label: 'Plankton' },
+          { a: 'Silk', tier: 15, label: 'Too Clever' },
+          { a: 'Honey', tier: 10, label: 'Plankton' },
+          { a: 'Wool', tier: 10, label: 'Plankton' },
+          { a: 'Ambergris', tier: 100, label: 'One in a Krillion' },
+          { a: 'Spermaceti', tier: 100, label: 'One in a Krillion' },
+        ],
+      },
+      {
+        prompt: 'Name a country with the letter B in its name',
+        samples: ['Antigua & Barbuda', 'Antigua and Barbua', 'Brazil', 'Burkina Faso'],
+        answers: [
+          { a: 'Brazil', tier: 10, label: 'Plankton' },
+          { a: 'Belgium', tier: 15, label: 'Too Clever' },
+          { a: 'Burkina Faso', tier: 'rare', label: 'Rare' },
+          { a: 'Antigua and Barbuda', tier: 100, label: 'One in a Krillion' },
+        ],
+      },
+      {
+        prompt: 'Name a job focused on repairing physical things',
+        samples: ['Saw doctors', 'Luthier', 'Lutheir', 'Horologist', 'Pez'],
+        answers: [
+          { a: 'Mechanic', tier: 10, label: 'Plankton' },
+          { a: 'Plumber', tier: 10, label: 'Plankton' },
+          { a: 'Horologist', tier: 'rare', label: 'Rare' },
+          { a: 'Luthier', tier: 85, label: 'Deep Cut' },
+          { a: 'Saw doctor', tier: 100, label: 'One in a Krillion' },
+        ],
+      },
+    ];
+
+    const promptSel = document.getElementById('promptSel');
+    const answerInput = document.getElementById('answerInput');
+    const sampleChips = document.getElementById('sampleChips');
+    const matchHeadline = document.getElementById('matchHeadline');
+    const matchJson = document.getElementById('matchJson');
+    const shareSlider = document.getElementById('shareSlider');
+    const sharePctLabel = document.getElementById('sharePctLabel');
+    const shareDecLabel = document.getElementById('shareDecLabel');
+    const tierHeadline = document.getElementById('tierHeadline');
+    const tierJson = document.getElementById('tierJson');
+    const summaryJson = document.getElementById('summaryJson');
+
+    SAMPLE_PROMPTS.forEach((item, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = item.prompt;
+      promptSel.appendChild(opt);
+    });
+
+    function renderSamples() {
+      const p = SAMPLE_PROMPTS[Number(promptSel.value)];
+      sampleChips.replaceChildren();
+      p.samples.forEach((sample) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip';
+        btn.textContent = sample;
+        btn.addEventListener('click', () => {
+          answerInput.value = sample;
+          runMatch();
+        });
+        sampleChips.appendChild(btn);
+      });
+    }
+
+    function runMatch() {
+      const p = SAMPLE_PROMPTS[Number(promptSel.value)];
+      const res = matchAnswer(answerInput.value, p.answers);
+      matchHeadline.replaceChildren();
+      const badge = document.createElement('span');
+      if (res.matched) {
+        const isTop = res.entry.tier === 100;
+        badge.className = isTop ? 'badge badge--top' : 'badge badge--hit';
+        badge.textContent = res.matchType.toUpperCase() + (res.distance ? ' (1 edit)' : '');
+        const txt = document.createElement('span');
+        txt.textContent = `${res.entry.a} · ${res.entry.label} (${res.entry.tier === 'rare' ? '60–85' : res.entry.tier} pts)`;
+        matchHeadline.append(badge, txt);
+      } else {
+        badge.className = 'badge badge--miss';
+        badge.textContent = 'UNRECOGNIZED (0 m)';
+        const txt = document.createElement('span');
+        txt.textContent = `Normalized: "${res.normalizedInput}"`;
+        matchHeadline.append(badge, txt);
+      }
+      matchJson.textContent = JSON.stringify(res, (_, v) => (v === Infinity ? 'Infinity' : v), 2);
+    }
+
+    function runShare() {
+      const share = Number(shareSlider.value) / 1000;
+      const pct = (share * 100).toFixed(1) + '%';
+      sharePctLabel.textContent = pct;
+      shareDecLabel.textContent = share.toFixed(3);
+      const out = scoreRarityShare(share);
+      tierHeadline.replaceChildren();
+      const badge = document.createElement('span');
+      badge.className = out.pts === 100 ? 'badge badge--top' : 'badge badge--hit';
+      badge.textContent = out.tier;
+      const txt = document.createElement('span');
+      txt.textContent = `${out.pts} pts · ${out.depth} m ocean depth`;
+      tierHeadline.append(badge, txt);
+      tierJson.textContent = JSON.stringify(out, null, 2);
+    }
+
+    promptSel.addEventListener('change', () => {
+      renderSamples();
+      answerInput.value = SAMPLE_PROMPTS[Number(promptSel.value)].samples[0];
+      runMatch();
+    });
+    answerInput.addEventListener('input', runMatch);
+    shareSlider.addEventListener('input', runShare);
+    document.querySelectorAll('#sharePresets .chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        shareSlider.value = btn.dataset.val;
+        runShare();
+      });
+    });
+
+    renderSamples();
+    runMatch();
+    runShare();
+    summaryJson.textContent = JSON.stringify(summarizeDiveBank(SAMPLE_PROMPTS), null, 2);
+  </script>
+</body>
+</html>
