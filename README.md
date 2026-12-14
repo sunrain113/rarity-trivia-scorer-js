@@ -3,6 +3,7 @@
 Zero-dependency ES module for **rarity-tier trivia scoring**, **two-pass typo-tolerant answer normalization**, and **prompt-bank statistics** — extracted while building the free **[Krillion Unlimited practice mode](https://minigamedaily.com/krillion-unlimited)** on **[MiniGameDaily](https://minigamedaily.com/)**.
 
 - **Interactive Browser Sandbox (Live):** [sunrain113.github.io/rarity-trivia-scorer-js](https://sunrain113.github.io/rarity-trivia-scorer-js/)
+- **Runnable Mirrors & Playgrounds (Tier-2):** [GitHub Public Gist (MIT)](https://gist.github.com/sunrain113/fe1015083d58377617ed8f95a06dc76b) · [CodePen Interactive Demo](https://codepen.io/Jack-Song/pen/RNVmrgd) · [JSFiddle Interactive Demo](https://jsfiddle.net/hk07nvzj/)
 - **Live Daily &amp; Unlimited Tools:** [Krillion Unlimited practice mode](https://minigamedaily.com/krillion-unlimited) · [Krillion Daily Dive answers archive](https://minigamedaily.com/krillion-answers) · [Today's Farflung Answers](https://minigamedaily.com/farflung-answers)
 
 *(Independent engineering utility and dataset benchmark; not affiliated with `krillion.io` or `farflung.game`.)*
