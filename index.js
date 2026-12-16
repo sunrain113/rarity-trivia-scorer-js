@@ -1,3 +1,4 @@
+/* @ts-self-types="./index.d.ts" */
 const CONSTRAINT_PATTERN = /\(|\bno\b|\bnot\b|\bwithout\b|\bover\b|\bunder\b|\bmore than\b|\bat least\b|\bonly\b|\bsingle-word\b|\bstarting with\b/i;
 
 const RARITY_BANDS = [
@@ -12,6 +13,9 @@ const RARITY_BANDS = [
 /**
  * Normalize player-typed answers for comparison under fast countdown clocks.
  * Strips diacritics, articles, hyphens/punctuation, collapses whitespace, and normalizes common plurals.
+ *
+ * @param {string} input - Raw player answer string.
+ * @returns {string} Normalized comparison key.
  */
 export function normalizeAnswer(input) {
   if (typeof input !== 'string') return '';
@@ -43,6 +47,10 @@ export function normalizeAnswer(input) {
 
 /**
  * Compute Levenshtein edit distance between two normalized strings.
+ *
+ * @param {string} a - First normalized string.
+ * @param {string} b - Second normalized string.
+ * @returns {number} Minimum single-character edit distance.
  */
 export function levenshtein(a, b) {
   if (a === b) return 0;
@@ -74,6 +82,12 @@ function extractEntryText(entry) {
 /**
  * Match a raw user submission against an answer bank using two-pass lookup:
  * 1) exact normalized equality, then 2) bounded 1-typo fuzzy matching on non-trivial tokens.
+ *
+ * @template T
+ * @param {string} input - Raw player submission.
+ * @param {T[]} entries - Candidate answer strings or objects.
+ * @param {{maxEditDistance?: number, minFuzzyLength?: number}} [options] - Fuzzy match thresholds.
+ * @returns {{matched: boolean, matchType: 'exact' | 'fuzzy' | null, distance: number, normalizedInput: string, entry: T | null}}
  */
 export function matchAnswer(input, entries, options = {}) {
   const { maxEditDistance = 1, minFuzzyLength = 5 } = options;
@@ -119,6 +133,9 @@ export function matchAnswer(input, entries, options = {}) {
 /**
  * Map normalized crowd answer share (0..1) into 6 calibrated ocean-depth tiers.
  * Returns points (10..100), dive depth in meters (pts * 10), and tier label.
+ *
+ * @param {number} share - Fraction of players choosing this answer (0..1).
+ * @returns {{pts: number, depth: number, tier: string}}
  */
 export function scoreRarityShare(share) {
   if (typeof share !== 'number' || Number.isNaN(share) || share < 0 || share > 1) {
@@ -130,6 +147,9 @@ export function scoreRarityShare(share) {
 
 /**
  * Summarize prompt-bank statistics: prompt count, answer count, constraint rate, and tier distribution.
+ *
+ * @param {Array<{prompt?: string, answers?: Array<{tier?: string, pts?: number}>}>} prompts - Prompt bank array.
+ * @returns {{prompts: number, answers: number, avgAnswersPerPrompt: number, withConstraints: number, constraintRatePct: number, tiers: Record<string, number>}}
  */
 export function summarizeDiveBank(prompts) {
   if (!Array.isArray(prompts)) {
