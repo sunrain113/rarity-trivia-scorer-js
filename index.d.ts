@@ -1,51 +1,59 @@
-export interface MatchOptions {
-  maxEditDistance?: number;
-  minFuzzyLength?: number;
+export interface AnswerEntry {
+  a?: string;
+  answer?: string;
+  aliases?: string[];
+  rank?: number;
+  sharePct?: number;
+  tier?: number | string;
 }
 
-export interface MatchResult<T = string | Record<string, unknown>> {
+export interface MatchResult {
   matched: boolean;
-  matchType: 'exact' | 'fuzzy' | null;
+  matchType: "exact" | "fuzzy" | "miss" | "empty";
+  pass?: 1 | 2;
   distance: number;
   normalizedInput: string;
-  entry: T | null;
+  entry: AnswerEntry | null;
 }
 
-export interface RarityScore {
-  pts: number;
-  depth: number;
-  tier: string;
-}
-
-export interface DivePromptItem {
-  prompt?: string;
-  answers?: Array<{ tier?: string; pts?: number; a?: string; answer?: string; text?: string }>;
-}
-
-export interface DiveBankSummary {
-  prompts: number;
-  answers: number;
-  avgAnswersPerPrompt: number;
-  withConstraints: number;
-  constraintRatePct: number;
-  tiers: Record<string, number>;
-}
-
-/** Normalize player-typed trivia answers for deterministic comparison. */
 export function normalizeAnswer(input: string): string;
-
-/** Compute Levenshtein edit distance between two normalized strings. */
 export function levenshtein(a: string, b: string): number;
-
-/** Two-pass exact and bounded 1-typo fuzzy lookup against an answer bank. */
-export function matchAnswer<T = string | Record<string, unknown>>(
-  input: string,
-  entries: T[],
-  options?: MatchOptions,
-): MatchResult<T>;
-
-/** Map normalized crowd answer share (0..1) into 6 calibrated ocean-depth rarity tiers. */
-export function scoreRarityShare(share: number): RarityScore;
-
-/** Summarize prompt-bank statistics across dives and rarity tiers. */
-export function summarizeDiveBank(prompts: DivePromptItem[]): DiveBankSummary;
+export function matchAnswer(rawInput: string, bank: AnswerEntry[]): MatchResult;
+export function scoreCrowdGuessPrompt(params: { rank: number | null; armed2xBet?: boolean }): {
+  pts: number;
+  meters: number;
+  label: string;
+  betOutcome: "won" | "busted" | "none";
+};
+export function computeHumanityIndex(ranks: Array<number | null>): {
+  humanityPct: number;
+  verdict: "Pure Hive Mind" | "Certified Human" | "Mildly Quirky" | "Chaotic Wildcard" | "Certified Alien";
+};
+export function computeMindMeldBrainSync(
+  hostGuesses: string[],
+  friendGuesses: string[],
+  promptBanks?: AnswerEntry[][]
+): {
+  syncPct: number;
+  exactMatches: number;
+  boardOverlaps: number;
+  rounds: Array<{
+    promptIndex: number;
+    roundSync: number;
+    status: "exact_mind_meld" | "both_on_board" | "diverged";
+    hostCanonical: string;
+    friendCanonical: string;
+  }>;
+};
+export function dealUnseenFirstPrompts(
+  allPromptIds: string[],
+  seenIds?: Iterable<string>,
+  count?: number,
+  seed?: number
+): string[];
+export function scoreRarityShare(share: number): { pts: number; depth: number; tier: string };
+export function summarizeDiveBank(prompts: Array<{ prompt: string; answers: object[] }>): {
+  totalPrompts: number;
+  totalAnswers: number;
+  avgAnswersPerPrompt: number;
+};

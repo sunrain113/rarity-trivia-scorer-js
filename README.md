@@ -1,102 +1,82 @@
-# rarity-trivia-scorer-js
+# CrowdGuess Consensus Scorer, Two-Pass Fuzzy Normalizer & Mind-Meld Sync (`rarity-trivia-scorer-js` v2.0)
 
-Zero-dependency ES module for **rarity-tier trivia scoring**, **two-pass typo-tolerant answer normalization**, and **prompt-bank statistics** — extracted while building the free **[Krillion Unlimited practice mode](https://minigamedaily.com/krillion-unlimited)** on **[MiniGameDaily](https://minigamedaily.com/)**.
+> **[🌐 GitHub Pages Interactive Sandbox](https://sunrain113.github.io/rarity-trivia-scorer-js/)** · **[📦 JSR Package](https://jsr.io/@sunrain113/rarity-trivia-scorer-js)** · **[🎈 Play CrowdGuess (Most Common Answer Game)](https://minigamedaily.com/)** · **[🧠 2-Player Mind Meld Game](https://minigamedaily.com/mind-meld-game)** · **[📋 64 Survey Questions & Points](https://minigamedaily.com/survey-questions)** <!-- TIER2_TOP_BAR -->
 
-- **Interactive Browser Sandbox (Live):** [sunrain113.github.io/rarity-trivia-scorer-js](https://sunrain113.github.io/rarity-trivia-scorer-js/)
-- **Runnable Mirrors & Playgrounds (Tier-2):** [GitHub Public Gist (MIT)](https://gist.github.com/sunrain113/fe1015083d58377617ed8f95a06dc76b) · [CodePen Interactive Demo](https://codepen.io/Jack-Song/pen/RNVmrgd) · [JSFiddle Interactive Demo](https://jsfiddle.net/hk07nvzj/)
-- **Live Daily &amp; Unlimited Tools:** [Krillion Unlimited practice mode](https://minigamedaily.com/krillion-unlimited) · [Krillion Daily Dive answers archive](https://minigamedaily.com/krillion-answers) · [Today's Farflung Answers](https://minigamedaily.com/farflung-answers)
+Zero-dependency vanilla JavaScript (`ESM`, Node 18+ & modern browsers) scoring and fuzzy-matching micro-library extracted from **[CrowdGuess by MiniGameDaily](https://minigamedaily.com/)** — a free browser **most common answer game** spanning **1,004 original survey prompts** across 8 categories (**Everyday Life**, **Internet & Tech**, **Animals & Nature**, **Food**, **Movies**, **Music**, **Sports**, and **Geography**).
 
-*(Independent engineering utility and dataset benchmark; not affiliated with `krillion.io` or `farflung.game`.)*
+*Originality disclosure: All CrowdGuess survey prompts and ranked Top-5 benchmark shares are authored independently for MiniGameDaily and are not affiliated with or copied from any television game show.*
 
----
+## Core Capabilities (`v2.0.0`)
 
-## Why Tiered Bucketing Instead of Naive `1 / count`?
-
-In fast **25-second** reverse/rarity trivia games, scoring directly off raw `1 / count` makes small sample pools unstable—one rare spelling error or noisy hint swings scores dramatically. Mapping crowd share into 6 calibrated percentile tiers keeps scoring consistent and legible:
-
-| Tier Label | Points | Ocean Depth | Share Threshold | Typical Player Behavior |
-| :--- | ---: | ---: | :--- | :--- |
-| **Plankton** | `10 pts` | `100 m` | `>= 14%` | First obvious household reflex (`Sun`, `Brazil`, `Mechanic`) |
-| **Too Clever** | `15 pts` | `150 m` | `8% – 13.9%` | Correlated #2 pivot crowded by everyone dodging #1 |
-| **Schooler** | `30 pts` | `300 m` | `4% – 7.9%` | Solid mid-pack valid answers |
-| **Rare** | `60 pts` | `600 m` | `2% – 3.9%` | Low-frequency valid outer-shelf entries |
-| **Deep Cut** | `80 pts` | `800 m` | `0.8% – 1.9%` | High-recall niche craft, taxonomy, or geographic picks |
-| **One in a Krillion** | `100 pts` | `1,000 m` | `< 0.8%` | Unambiguously valid standout answers (`Zodiacal light`, `Saw doctor`) |
-
----
+1. **Two-Pass Diacritic & Typo-Safe Answer Matcher (`normalizeAnswer`, `matchAnswer`)**
+   - **Pass 1 (Zero False Positives):** Folds accents (`Crème Brûlée` -> `creme brulee`), strips leading articles (`the`, `a`, `an`) and punctuation, applies safe singularization (`blueberries` -> `blueberry`, while keeping `glass` intact), and resolves curated synonyms/aliases (`mozzarella` -> `Extra Cheese`).
+   - **Pass 2 (Length-Guarded Levenshtein):** Recovers 1-character typos on 5–8 char inputs (`Peperoni` -> `Pepperoni`) and up to 2-character typos on `>= 9` char inputs while forcing `maxDist = 0` on `<= 4` char tokens so `cars` never false-matches `Mars`.
+2. **`0m` to `6,000m` Sky Ascent & `2×` Confidence Bet Math (`scoreCrowdGuessPrompt`, `computeHumanityIndex`)**
+   - Every point lifts the expedition balloon `+10m` (from `0m Alpine Dawn Valley` up to `6,000m Total Solar Eclipse`).
+   - Standard ranks award `#1 = 100 pts (+1,000m)`, `#2 = 75 pts (+750m)`, `#3–#4 = 45 pts (+450m)`, `#5–#7 = 20 pts (+200m)`.
+   - Arming the once-per-run **`2× Confidence Bet`** doubles a Rank `#1` Bullseye to **`200 pts (+2,000m)`** (enabling `600 pt / 6,000m` runs), while Rank `#2` or lower busts to `0 pts`—without distorting the independent `0–100%` **Humanity Index** (`Pure Hive Mind` down to `Certified Alien`).
+3. **Asynchronous 2-Player Mind-Meld Brain Sync (`computeMindMeldBrainSync`)**
+   - Powers zero-login `?m=` 5-prompt friend duels on the **[Mind Meld Game Online](https://minigamedaily.com/mind-meld-game)** page:
+   - `100%` sync when both players resolve to the same canonical answer (or type the exact same off-board answer), `40%` sync when both land on different ranked answers on the crowd board, and `0%` on off-board divergence.
+4. **Unseen-First Mulberry32 Prompt Dealing (`dealUnseenFirstPrompts`)**
+   - Guarantees zero repeats across 1,004 Endless prompts locally before any played prompt ID is recycled.
 
 ## Quick Start
 
-Requires Node.js 18+ (zero external runtime dependencies).
-
-```js
+```javascript
 import {
-  normalizeAnswer,
   matchAnswer,
-  scoreRarityShare,
-  summarizeDiveBank,
-} from './index.js';
+  scoreCrowdGuessPrompt,
+  computeHumanityIndex,
+  computeMindMeldBrainSync,
+} from "./index.js";
 
-const bank = [
-  { a: 'Sun', tier: 10 },
-  { a: 'Aurora', tier: 'rare' },
-  { a: 'Zodiacal light', tier: 100 },
+const PIZZA_BANK = [
+  { a: "Pepperoni", aliases: ["pepperoni slices"], rank: 1, sharePct: 44 },
+  { a: "Mushroom", aliases: ["mushrooms"], rank: 2, sharePct: 19 },
+  { a: "Extra Cheese", aliases: ["cheese", "mozzarella"], rank: 3, sharePct: 16 },
 ];
 
-// 1. Typo-forgiving lookup under a 25-second countdown
-console.log(matchAnswer('the zodiacal lights!', bank));
-// => { matched: true, matchType: 'exact', distance: 0, normalizedInput: 'zodiacal light', entry: { a: 'Zodiacal light', tier: 100 } }
+// 1. Typo-forgiving lookup under a 20-second countdown
+const hit = matchAnswer("Peperoni!", PIZZA_BANK);
+console.log(hit.entry.a, hit.entry.rank); // => "Pepperoni", 1
 
-// 2. Calibrated tier scoring
-console.log(scoreRarityShare(0.004));
-// => { pts: 100, depth: 1000, tier: 'One in a Krillion' }
+// 2. 2x Confidence Bet scoring (+2,000m on #1, 0m bust on #2+)
+console.log(scoreCrowdGuessPrompt({ rank: hit.entry.rank, armed2xBet: true }));
+// => { pts: 200, meters: 2000, label: '2x Bullseye', betOutcome: 'won' }
 
-// 3. Single-token normalization
-console.log(normalizeAnswer('Crème Brûlée'));
-// => 'creme brulee'
+// 3. 5-prompt Humanity Index & 2-player Mind-Meld Brain Sync %
+console.log(computeHumanityIndex([1, 1, 2, 1, 1]));
+// => { humanityPct: 95, verdict: 'Pure Hive Mind' }
+
+console.log(
+  computeMindMeldBrainSync(["Peperoni", "Mushrooms"], ["Pepperoni", "Mozzarella"], [PIZZA_BANK, PIZZA_BANK])
+);
+// => { syncPct: 70, exactMatches: 1, boardOverlaps: 1, ... }
 ```
 
-Run tests locally:
+## Run Tests
 
 ```bash
-npm test
+node --test test.js
 ```
 
----
+## Live Production Applications & Benchmarks
 
-## Live 16-Dive Benchmark Dataset (`1,977` Verified Answers)
+- **[CrowdGuess: Most Common Answer Game](https://minigamedaily.com/)** — Shared `00:00 UTC` 5-prompt Daily Survey + 1,004-prompt unseen-first Endless mode across 8 categories.
+- **[Mind Meld Game Online (2-Player Brain Sync)](https://minigamedaily.com/mind-meld-game)** — Asynchronous zero-login `?m=` 5-prompt friend challenges with side-by-side Brain Sync % breakdowns.
+- **[64 Survey Questions With Most Common Answers & Points](https://minigamedaily.com/survey-questions)** — Printable game-night host tables with ranked Top-5 answers and point percentages out of 100.
 
-While auditing **16 daily dives (Dives #120–#135, Nov 12–Nov 27, 2026)** inside our **[Krillion endless mode](https://minigamedaily.com/krillion-unlimited)** deck (**112 prompts** across **1,977 verified tiered entries**, averaging **17.7 answers/prompt**), two strong empirical patterns emerged:
+<!-- TIER2_MIRRORS_START -->
+## Interactive Mirrors & Package Registries
 
-| Metric / Tier | Count | Share |
-| :--- | ---: | ---: |
-| Archived dives / prompts | `16` / `112` | `7` prompts per dive |
-| Verified tiered answers | `1,977` | `17.7` avg/prompt (range `2–25`) |
-| Prompts with explicit disqualifier clauses | `35 / 112` | **`31.3%`** |
-| Common (`10 pts` / Plankton) | `587` | `29.7%` |
-| Mid-pack (`30 pts` / Schooler) | `515` | `26.0%` |
-| Rare & Deep Cut (`60 pts` / `85 pts` / `rare`) | `755` | `38.2%` (`537` rare + `168` at 85 pts + `50` at 60 pts) |
-| Top gems (`100 pts`) | `120` | `6.1%` |
-
-### Verified Prompt Takeaways (`Dive #120` & `Dive #124`)
-
-- **Sky phenomena *(no living or manmade things)*:** Avoid `Sun`, `Moon`, `Rainbow` → 100-pt gem: **`Zodiacal light`**
-- **Animal-derived materials *(excluding meat and dairy)*:** Avoid `Leather`, `Wool`, `Silk`, `Honey` → 100-pt gem: **`Ambergris`**
-- **Country with the letter B in its name:** Crowd clusters on `Brazil`, `Belgium`, `Bahamas` → putting `B` in the second word scores **`Antigua and Barbuda`** (`100 pts`)
-- **Job focused on repairing physical things:** Skip `Mechanic` and `Plumber` → historic craft roles **`Saw doctor`** (`100 pts`), `Luthier`, `Horologist`, `Millwright`
-
-You can test the full 112-prompt bank in browser anytime via the **[Krillion unlimited guide](https://minigamedaily.com/krillion-unlimited)**, review verified daily solutions in the **[Krillion Daily Dive answers archive](https://minigamedaily.com/krillion-answers)** or **[Today's Farflung Answers](https://minigamedaily.com/farflung-answers)**, or try the live normalizer in our **[Interactive Browser Sandbox](https://sunrain113.github.io/rarity-trivia-scorer-js/)** on **[MiniGameDaily](https://minigamedaily.com/)**.
-
----
-
-## API
-
-- `normalizeAnswer(input: string): string` — lowercase, strip Unicode diacritics, remove leading articles (`a`, `an`, `the`), strip punctuation, and normalize common plurals.
-- `levenshtein(a: string, b: string): number` — iterative DP edit distance.
-- `matchAnswer(input: string, entries: Array<string | object>, options?: { maxEditDistance?: number, minFuzzyLength?: number })` — exact normalized lookup followed by bounded 1-edit tolerance for longer strings.
-- `scoreRarityShare(share: number): { pts: number, depth: number, tier: string }` — maps frequency share `0..1` to depth/score tier.
-- `summarizeDiveBank(prompts: Array<{ prompt: string, answers: Array<object> }>)` — aggregates total prompts, answer count, disqualifier frequency, and tier distribution.
+- **Interactive Browser Sandbox (GitHub Pages):** [sunrain113.github.io/rarity-trivia-scorer-js/](https://sunrain113.github.io/rarity-trivia-scorer-js/)
+- **JSR Package Registry (`@sunrain113/rarity-trivia-scorer-js`):** [jsr.io/@sunrain113/rarity-trivia-scorer-js](https://jsr.io/@sunrain113/rarity-trivia-scorer-js)
+- **Open-Source Index (Black Duck Open Hub):** [openhub.net/p/rarity-trivia-scorer-js](https://openhub.net/p/rarity-trivia-scorer-js)
+- **Runnable Single-File Micro-Demos:** [GitHub Gist](https://gist.github.com/sunrain113/fe1015083d58377617ed8f95a06dc76b) · [CodePen](https://codepen.io/Jack-Song/pen/RNVmrgd) · [JSFiddle](https://jsfiddle.net/hk07nvzj/)
+- **Indie Portfolio Hub:** [Linktree (`@jacksong113`)](https://linktr.ee/jacksong113)
+<!-- TIER2_MIRRORS_END -->
 
 ## License
 
-MIT
+MIT © 2026 Jack Song

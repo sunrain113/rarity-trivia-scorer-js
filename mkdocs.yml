@@ -1,0 +1,14 @@
+site_name: CrowdGuess Consensus Scorer, 2x Bet & Mind-Meld Sync JS
+site_description: Zero-dependency vanilla JavaScript fuzzy answer normalizer, CrowdGuess 2x Confidence Bet consensus scorer (0-6,000m), and 2-player Mind-Meld Brain Sync calculator.
+repo_url: https://github.com/sunrain113/rarity-trivia-scorer-js
+repo_name: sunrain113/rarity-trivia-scorer-js
+docs_dir: rtd-docs
+
+theme:
+  name: readthedocs
+
+nav:
+  - Algorithm & API Reference: index.md
+  - CrowdGuess Most Common Answer Game: https://minigamedaily.com/
+  - 2-Player Online Mind Meld Game: https://minigamedaily.com/mind-meld-game
+  - 64 Survey Questions & Answers Bank: https://minigamedaily.com/survey-questions

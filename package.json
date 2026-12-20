@@ -1,27 +1,40 @@
 {
   "name": "rarity-trivia-scorer-js",
-  "version": "1.0.0",
-  "description": "Zero-dependency rarity-tier trivia scorer, fuzzy typo normalizer, and 16-dive (1,977-answer) benchmark.",
+  "version": "2.0.0",
+  "description": "Zero-dependency fuzzy answer normalizer, CrowdGuess 2x Confidence Bet consensus scorer (0-6,000m), Mind-Meld Brain Sync calculator, and unseen-first prompt dealer in vanilla JavaScript.",
   "type": "module",
   "main": "index.js",
+  "types": "index.d.ts",
   "exports": {
-    ".": "./index.js"
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test test.js"
   },
-  "keywords": [
-    "trivia",
-    "rarity-scoring",
-    "levenshtein",
-    "browser-games",
-    "daily-games"
-  ],
-  "homepage": "https://minigamedaily.com/krillion-unlimited",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sunrain113/rarity-trivia-scorer-js.git"
+    "url": "git+https://github.com/sunrain113/rarity-trivia-scorer-js.git"
   },
-  "author": "MiniGameDaily <contact@minigamedaily.com>",
-  "license": "MIT"
+  "homepage": "https://minigamedaily.com/",
+  "bugs": {
+    "url": "https://github.com/sunrain113/rarity-trivia-scorer-js/issues"
+  },
+  "keywords": [
+    "crowdguess",
+    "survey-game",
+    "mind-meld",
+    "fuzzy-matching",
+    "levenshtein",
+    "trivia-scorer",
+    "browser-game",
+    "vanilla-js"
+  ],
+  "author": "Jack Song",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

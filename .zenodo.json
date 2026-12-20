@@ -1,0 +1,42 @@
+{
+  "title": "rarity-trivia-scorer-js v2.0.0: Zero-Dependency CrowdGuess 2x Confidence Bet Scorer, Two-Pass Fuzzy Normalizer, and Mind-Meld Brain Sync Engine in Vanilla JS",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Song, Jack"
+    }
+  ],
+  "description": "<p>Zero-dependency vanilla JavaScript micro-library for real-time 20-second browser survey and word-association games, featuring diacritic-folding two-pass Levenshtein typo normalization (with short-word false-positive guards), CrowdGuess 0m–6,000m Sky Ascent &amp; 2x Confidence Bet scoring, 0–100% Humanity Index evaluation, asynchronous 2-player Mind-Meld Brain Sync % calculation, and deterministic Mulberry32 unseen-first prompt dealing across 1,004 original survey prompts.</p><p>Live browser implementations: <a href=\"https://minigamedaily.com/\">CrowdGuess: Most Common Answer Game</a>, <a href=\"https://minigamedaily.com/mind-meld-game\">Mind Meld Game Online (2-Player Brain Sync)</a>, and <a href=\"https://minigamedaily.com/survey-questions\">64 Survey Questions With Most Common Answers &amp; Points</a> (100% original benchmarks authored by MiniGameDaily, unaffiliated with any television game show).</p>",
+  "keywords": [
+    "javascript",
+    "fuzzy-matching",
+    "levenshtein",
+    "survey-game",
+    "mind-meld",
+    "browser-game",
+    "vanilla-js"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://minigamedaily.com/",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://minigamedaily.com/mind-meld-game",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://minigamedaily.com/survey-questions",
+      "relation": "isSupplementTo",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://github.com/sunrain113/rarity-trivia-scorer-js",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    }
+  ]
+}
