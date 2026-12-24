@@ -75,6 +75,7 @@ node --test test.js
 - **Open-Source Index (Black Duck Open Hub):** [openhub.net/p/rarity-trivia-scorer-js](https://openhub.net/p/rarity-trivia-scorer-js)
 - **Runnable Single-File Micro-Demos:** [GitHub Gist](https://gist.github.com/sunrain113/fe1015083d58377617ed8f95a06dc76b) · [CodePen](https://codepen.io/Jack-Song/pen/RNVmrgd)
 - **Indie Portfolio Hub:** [Linktree (`@jacksong113`)](https://linktr.ee/jacksong113)
+- **Internet Archive Permanent Mirror (MIT Source Archive):** [archive.org/details/rarity-trivia-scorer-js-v2.0.0](https://archive.org/details/rarity-trivia-scorer-js-v2.0.0)
 <!-- TIER2_MIRRORS_END -->
 
 ## License

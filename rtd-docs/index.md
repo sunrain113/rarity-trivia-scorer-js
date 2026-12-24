@@ -37,3 +37,7 @@ On **[Mind Meld Game Online](https://minigamedaily.com/mind-meld-game)**, player
 - **JSR Package Registry:** [jsr.io/@sunrain113/rarity-trivia-scorer-js](https://jsr.io/@sunrain113/rarity-trivia-scorer-js)
 - **Black Duck Open Hub:** [openhub.net/p/rarity-trivia-scorer-js](https://openhub.net/p/rarity-trivia-scorer-js)
 <!-- TIER2_MIRRORS_END -->
+
+## Permanent Archive
+
+- **Internet Archive Permanent Mirror (MIT Source Archive):** [archive.org/details/rarity-trivia-scorer-js-v2.0.0](https://archive.org/details/rarity-trivia-scorer-js-v2.0.0)
